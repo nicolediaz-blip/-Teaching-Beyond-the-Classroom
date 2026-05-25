@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Pages: MATATAG Curriculum SDG Integration Tool</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f4f9f4;
+        }
+        .friendly-heading {
+            font-family: 'Fredoka', sans-serif;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: #fff !important; color: #000 !important; }
+            .print-card { border: 2px solid #15803d !important; box-shadow: none !important; background: white !important; padding: 0 !important; }
+            .print-break { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased min-h-screen flex flex-col">
+
+    <header class="bg-white border-b border-green-100 py-5 px-6 shadow-xs sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-green-600 rounded-xl flex items-center justify-center text-white text-lg shadow-sm">
+                    <i class="fa-solid fa-seedling animate-bounce"></i>
+                </div>
+                <div>
+                    <h1 class="friendly-heading text-xl md:text-2xl font-bold text-green-900 tracking-wide">
+                        Teaching Beyond the Classroom
+                    </h1>
+                    <p class="text-xs text-green-700 font-medium">
+                        Easily bring real-world sustainability ideas into your everyday MATATAG lessons
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-green-50 px-3 py-1.5 rounded-full border border-green-200/60">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-ping"></span>
+                <span class="text-xs font-semibold text-green-800">Fresh Activity Planner Active</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <section class="lg:col-span-4 bg-white p-5 rounded-2xl border border-green-100 shadow-xs flex flex-col gap-5 h-fit no-print">
+            <div>
+                <h2 class="friendly-heading text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-green-600"></i> Lesson Setup Wizard
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">Let's craft unique activities tailored for your class!</p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-green-800 mb-2">
+                    1. Choose Grade Level
+                </label>
+                <div class="grid grid-cols-5 gap-1.5" id="grade-container"></div>
+            </div>
+
+            <div>
+                <label for="subject-select" class="block text-xs font-bold uppercase tracking-wider text-green-800 mb-1.5">
+                    2. Select Subject Track
+                </label>
+                <div class="relative">
+                    <select id="subject-select" onchange="updateSuggestedTopics()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:bg-white transition-all appearance-none cursor-pointer">
+                        <option value="" disabled selected>Select a subject...</option>
+                        <option value="Science">Science (Grades 3-10)</option>
+                        <option value="Mathematics">Mathematics (Grades 1-10)</option>
+                        <option value="GMRC">GMRC / Values Education</option>
+                        <option value="English">English Language Arts</option>
+                        <option value="Filipino">Filipino (Wika at Panitikan)</option>
+                        <option value="EPP">EPP / TLE Track</option>
+                        <option value="PE">Physical Education & Health</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400 text-[10px]">
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="topic-input" class="block text-xs font-bold uppercase tracking-wider text-green-800 mb-1.5">
+                    3. Core Lesson Topic
+                </label>
+                <input type="text" id="topic-input" placeholder="Type or click a suggestion below..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:bg-white transition-all">
+                
+                <div class="mt-2.5">
+                    <p class="text-[11px] text-slate-400 mb-1.5 font-medium">
+                        <i class="fa-regular fa-lightbulb text-amber-500 mr-1"></i>Quick suggestions:
+                    </p>
+                    <div id="suggestions-box" class="flex flex-wrap gap-1">
+                        <span class="text-[11px] text-slate-400 italic">Pick a subject above to load core MATATAG topics.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hidden font-mono text-[10px]" id="reg-written">None</div>
+            <div class="hidden font-mono text-[10px]" id="reg-performance">None</div>
+
+            <button onclick="generateSdgIntegration()" class="w-full bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white text-xs font-bold py-3 px-4 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-circle-check text-green-200"></i>
+                <span>Generate Lesson Activities</span>
+            </button>
+        </section>
+
+        <section class="lg:col-span-8 flex flex-col gap-4">
+            
+            <div id="placeholder-view" class="bg-white border-2 border-dashed border-green-200 rounded-2xl p-10 text-center flex flex-col items-center justify-center min-h-[500px]">
+                <div class="w-16 h-16 bg-green-50 text-green-600 rounded-full flex items-center justify-center text-2xl mb-4">
+                    <i class="fa-solid fa-leaf text-emerald-600"></i>
+                </div>
+                <h3 class="friendly-heading text-base font-bold text-slate-800">Your Fresh Workspace is Ready!</h3>
+                <p class="text-slate-400 text-xs max-w-xs mt-1 leading-relaxed">
+                    Choose a grade level and subject on the left, then click generate to get custom classroom activities that never repeat.
+                </p>
+            </div>
+
+            <div id="loader-view" class="hidden bg-white border border-green-100 rounded-2xl p-12 text-center flex flex-col items-center justify-center min-h-[500px]">
+                <div class="w-12 h-12 border-4 border-slate-100 border-t-green-600 rounded-full animate-spin mb-4"></div>
+                <h3 class="friendly-heading text-sm font-bold text-slate-800 tracking-wide">Selecting Unique Assessment Styles...</h3>
+                <p class="text-xs text-slate-400 mt-1 font-medium">Matching your lesson goals with real-world citizenship activities.</p>
+            </div>
+
+            <div id="output-view" class="hidden flex flex-col gap-3">
+                
+                <div class="flex justify-between items-center bg-green-50 p-2 rounded-xl border border-green-200/60 no-print">
+                    <span class="text-xs font-semibold text-green-800 pl-2">
+                        <i class="fa-solid fa-sparkles text-amber-500 mr-1"></i> Fresh activity mix prepared!
+                    </span>
+                    <button onclick="window.print()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold py-1 px-3 rounded-lg shadow-3xs transition-all flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-print text-green-600"></i> Print Handout Page
+                    </button>
+                </div>
+
+                <article class="bg-white border-2 border-green-600/20 rounded-2xl p-6 md:p-8 shadow-xs relative overflow-hidden print-card">
+                    
+                    <div class="absolute right-6 top-6 opacity-[0.03] pointer-events-none text-green-800">
+                        <i class="fa-solid fa-seedling text-[180px]"></i>
+                    </div>
+
+                    <div class="border-b-2 border-green-700 pb-4 mb-5 flex flex-col sm:flex-row justify-between items-start gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="bg-green-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider" id="out-subject">SUBJECT</span>
+                                <span class="bg-green-50 text-green-800 border border-green-200 text-[10px] font-bold px-2 py-0.5 rounded-md uppercase" id="out-grade">GRADE</span>
+                            </div>
+                            <h2 class="friendly-heading text-xl md:text-2xl font-bold text-slate-900 tracking-tight" id="out-topic">Topic Name</h2>
+                            <p class="text-xs text-slate-400 font-medium mt-0.5"><i class="fa-regular fa-calendar-check mr-1 text-green-600"></i> MATATAG Core Enrichment Planner</p>
+                        </div>
+                        <div class="text-left sm:text-right flex flex-col gap-1">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Lasallian Value</span>
+                            <span id="out-value" class="inline-flex items-center bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-3 py-0.5 rounded-full">Value</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                                <span class="w-4 h-4 bg-green-700 text-white text-[10px] rounded-full flex items-center justify-center font-bold">1</span> Learning Competency Target
+                            </h4>
+                            <div class="bg-slate-50/80 border-l-4 border-green-600 p-3 rounded-r-xl h-full">
+                                <p id="out-goal" class="text-xs text-slate-600 font-medium leading-relaxed">Competency text.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                                <span class="w-4 h-4 bg-green-700 text-white text-[10px] rounded-full flex items-center justify-center font-bold">2</span> Global Sustainability Context
+                            </h4>
+                            <div id="sdg-banner" class="p-3 rounded-xl text-white flex items-start gap-3 h-full shadow-3xs">
+                                <div class="w-8 h-8 bg-white/20 rounded-lg font-bold text-sm flex items-center justify-center shrink-0" id="out-sdg-num">0</div>
+                                <div>
+                                    <h5 class="font-bold text-xs" id="out-sdg-title">SDG Target Area</h5>
+                                    <p class="text-[11px] text-white/90 mt-0.5 leading-tight" id="out-sdg-desc">Description.</p>
+                                    <p class="text-[11px] text-amber-200 font-semibold mt-1.5 leading-normal" id="out-sdg-realproblem"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-6 bg-slate-50 border border-slate-200/60 p-4 rounded-xl">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <span class="w-4 h-4 bg-green-700 text-white text-[10px] rounded-full flex items-center justify-center font-bold">3</span> 
+                            Classroom Guide Framework (Notice • Think • Act)
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div class="bg-white p-3 rounded-lg border border-slate-200/60 shadow-3xs">
+                                <span class="text-[10px] font-bold tracking-wider text-emerald-700 uppercase flex items-center gap-1"><i class="fa-regular fa-eye"></i> 1. Notice</span>
+                                <p id="out-notice" class="text-xs text-slate-600 mt-1.5 leading-relaxed">Contextual observation parameters.</p>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg border border-slate-200/60 shadow-3xs">
+                                <span class="text-[10px] font-bold tracking-wider text-amber-700 uppercase flex items-center gap-1"><i class="fa-regular fa-lightbulb"></i> 2. Think</span>
+                                <p id="out-think" class="text-xs text-slate-600 mt-1.5 leading-relaxed">Systems reasoning framework.</p>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg border border-slate-200/60 shadow-3xs">
+                                <span class="text-[10px] font-bold tracking-wider text-blue-700 uppercase flex items-center gap-1"><i class="fa-solid fa-leaf"></i> 3. Act</span>
+                                <p id="out-act" class="text-xs text-slate-600 mt-1.5 leading-relaxed">Simple executable solution.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 print-break">
+                        <div class="border border-green-100 bg-green-50/10 p-4 rounded-xl flex flex-col justify-between">
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-4 h-4 bg-green-700 text-white text-[10px] rounded-full flex items-center justify-center font-bold">4</span>
+                                        Written Work Option
+                                    </h4>
+                                    <span id="out-written-badge" class="text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">Type</span>
+                                </div>
+                                <h5 class="text-xs font-bold text-slate-900 mb-1" id="out-written-title">Task Title</h5>
+                                <p id="out-written-desc" class="text-xs text-slate-600 leading-relaxed">Prompt parameters.</p>
+                            </div>
+                            <div class="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-medium">
+                                <span><i class="fa-regular fa-pen-to-square text-purple-600 mr-1"></i> Individual Activity</span>
+                                <span class="bg-slate-100 px-1.5 py-0.5 rounded text-[10px]">Classroom-Feasible</span>
+                            </div>
+                        </div>
+
+                        <div class="border border-green-100 bg-green-50/10 p-4 rounded-xl flex flex-col justify-between">
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                                        <span class="w-4 h-4 bg-green-700 text-white text-[10px] rounded-full flex items-center justify-center font-bold">5</span>
+                                        Performance Task Option
+                                    </h4>
+                                    <span id="out-performance-badge" class="text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">Type</span>
+                                </div>
+                                <h5 class="text-xs font-bold text-slate-900 mb-1" id="out-performance-title">Task Title</h5>
+                                <p id="out-performance-desc" class="text-xs text-slate-600 leading-relaxed">Execution layout guidelines.</p>
+                            </div>
+                            <div class="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-medium">
+                                <span id="out-performance-mode"><i class="fa-solid fa-users text-emerald-600 mr-1"></i> Mode</span>
+                                <span id="out-performance-style" class="bg-green-700 text-white px-2 py-0.5 rounded font-bold uppercase tracking-wide text-[9px]">Style</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </article>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white text-slate-400 text-xs py-4 px-4 text-center border-t border-green-100 mt-12 no-print">
+        <p class="font-medium text-slate-500">Teaching Beyond the Classroom • Crafted with Green and White Values</p>
+    </footer>
+
+    <script>
+        // Core Repository Mapping Curriculum Competencies, Value sets, and Problem domains
+        const curriculumDatabase = {
+            Science: {
+                values: ["Environmental Stewardship", "Faith in Action"],
+                sdgs: [
+                    { num: 12, title: "SDG 12: Responsible Consumption & Production", desc: "Instilling deep responsibility regarding material usage, life-cycles, and environmental footprint reduction." },
+                    { num: 13, title: "SDG 13: Climate Action", desc: "Understanding human influences on atmospheric systems and modeling proactive mitigation at a household level." },
+                    { num: 14, title: "SDG 14: Life Below Water", desc: "Examining terrestrial run-off, plastic vectors, and maritime systems protection in the archipelago." },
+                    { num: 15, title: "SDG 15: Life on Land", desc: "Preserving terrestrial ecosystems, native endemic species, and local flora from structural destruction." }
+                ],
+                topics: [
+                    { name: "Waste Management", goal: "Identify variations in physical properties of matter to categorize and explain proper structural waste segregation systems." },
+                    { name: "Local Ecosystem Dynamics", goal: "Examine interactions between living and non-living components within local community ecosystems to protect ecological balance." },
+                    { name: "Changes in Matter", goal: "Analyze physical and chemical changes in environmental elements, highlighting the impacts of human activities on communities." },
+                    { name: "Water Cycle Systems", goal: "Trace the phase shifts within the water cycle to explain municipal water availability and local watershed conservation needs." }
+                ],
+                problems: ["Improper waste separation in municipal areas leading to choked urban infrastructure and canal contamination.", "Unregulated plastic vectors damaging marine bio-networks across localized coastal municipal lines."]
+            },
+            Mathematics: {
+                values: ["Communion in Mission", "Nation-Building"],
+                sdgs: [
+                    { num: 1, title: "SDG 1: No Poverty", desc: "Utilizing statistical tracking and budget management models to evaluate economic barriers and community welfare needs." },
+                    { num: 8, title: "SDG 8: Decent Work & Economic Growth", desc: "Applying numerical reasoning to examine labor dynamics, equitable compensation structures, and sustainable productivity." },
+                    { num: 11, title: "SDG 11: Sustainable Cities & Communities", desc: "Using geometric algorithms and spatial planning matrices to enhance public resource allocation and efficiency." }
+                ],
+                topics: [
+                    { name: "Fractions & Proportions", goal: "Apply foundational rational number operations to interpret social equity data, resource allocations, and budget metrics." },
+                    { name: "Data Handling & Statistics", goal: "Collect, process, and analyze community parameters to build objective representations of local development challenges." },
+                    { name: "Financial Literacy & Budgets", goal: "Formulate strategic multi-variable arithmetic models simulating optimal household resource allocation under strict economic limits." }
+                ],
+                problems: ["Inefficient resource distribution in neighborhood initiatives due to lack of standard calculation modules.", "High operational data gaps slowing down targeted community development funds."]
+            },
+            GMRC: {
+                values: ["Service of the Poor", "Faith in Action", "Compassion"],
+                sdgs: [
+                    { num: 2, title: "SDG 2: Zero Hunger", desc: "Fostering empathy and collective action to support food security networks and reduce waste in local communities." },
+                    { num: 3, title: "SDG 3: Good Health & Well-being", desc: "Nurturing emotional maturity, respectful social interactions, and holistic wellness as core life competencies." },
+                    { num: 10, title: "SDG 10: Reduced Inequalities", desc: "Cultivating respect for human dignity and implementing supportive actions to empower marginalized social groups." }
+                ],
+                topics: [
+                    { name: "Empathy & Community Service", goal: "Demonstrate deep understanding of human dignity by designing collective assistance strategies for families facing modern difficulties." },
+                    { name: "Responsible Stewardship", goal: "Deconstruct personal habits to develop lifestyle models that care for communal infrastructure and natural spaces." }
+                ],
+                problems: ["Instances of social exclusion or hidden bias targeting vulnerable families within immediate zoning limits.", "Widespread lack of proactive care routines resulting in the decay of public shared spaces."]
+            },
+            English: {
+                values: ["Communion in Mission", "Compassion"],
+                sdgs: [
+                    { num: 4, title: "SDG 4: Quality Education", desc: "Expanding critical communication pathways to increase access to reliable information and media literacy." },
+                    { num: 5, title: "SDG 5: Gender Equality", desc: "Using inclusive media analysis to identify and address systemic bias in public messaging and narratives." },
+                    { num: 16, title: "SDG 16: Peace, Justice & Strong Institutions", desc: "Developing strong evidence-based argumentation skills to support constructive public debate and institutional accountability." }
+                ],
+                topics: [
+                    { name: "Persuasive Writing & Advocacy", goal: "Compose structured, evidence-based persuasive texts that advocate for solutions to pressing local challenges." },
+                    { name: "Critical Media Literacy", goal: "Deconstruct informational media across platforms to identify systemic biases, logical fallacies, and factual inaccuracies." }
+                ],
+                problems: ["The rapid propagation of online disinformation, which dilutes public understanding of critical local health and environmental policies.", "Underrepresentation of vulnerable community perspectives in active school publication boards."]
+            },
+            Filipino: {
+                values: ["Nation-Building", "Communion in Mission"],
+                sdgs: [
+                    { num: 11, title: "SDG 11: Sustainable Cities & Communities", desc: "Yayamanin ang lokal na kultura, wika, at tradisyon bilang mga gabay sa pagkakaisa at likas-kayang pag-unlad." },
+                    { num: 16, title: "SDG 16: Peace, Justice & Strong Institutions", desc: "Gagamitin ang mapanuring pamamahayag upang itaguyod ang katarungang panlipunan at katapatan sa pamamahala." }
+                ],
+                topics: [
+                    { name: "Pagsulat ng Pananaliksik", goal: "Makabuo ng isang komprehensibo at etikal na pananaliksik ukol sa mga napapanahong isyung panlipunan sa lokal na antas." },
+                    { name: "Mapanuring Pagbasa", goal: "Suriin ang katotohanan, bias, at layunin ng mga tekstong nagbabalita sa mga isyung pambansa at pandaigdig." }
+                ],
+                problems: ["Ang unti-unting pagkawala ng katutubong kaalaman at kasaysayan ng komunidad dahil sa kakulangan sa dokumentasyon.", "Mababang antas ng pakikilahok ng mga mamamayan sa mga asembleya ng barangay dahil sa hindi epektibong komunikasyon."]
+            },
+            EPP: {
+                values: ["Service of the Poor", "Environmental Stewardship"],
+                sdgs: [
+                    { num: 2, title: "SDG 2: Zero Hunger", desc: "Implementing sustainable agricultural techniques and home economics to minimize food loss and support local food security." },
+                    { num: 7, title: "SDG 7: Affordable & Clean Energy", desc: "Understanding energy conservation metrics and practicing efficient tech stewardship in home environments." },
+                    { num: 9, title: "SDG 9: Industry, Innovation & Infrastructure", desc: "Developing adaptable tech skills and creative upcycling frameworks to turn surplus local resources into value." }
+                ],
+                topics: [
+                    { name: "Agriculture & Urban Gardening", goal: "Design and manage space-efficient, bio-intensive backyard vegetable production systems using organic resources." },
+                    { name: "Home Economics & Preservation", goal: "Apply safe, nutrient-dense food preservation techniques to reduce household food waste and improve long-term storage." }
+                ],
+                problems: ["High dependence on complex food supply lines creating inflation issues for lower-income households.", "Severe chemical waste or premature food spoilage in local market hubs due to storage errors."]
+            },
+            PE: {
+                values: ["Faith in Action", "Compassion"],
+                sdgs: [
+                    { num: 3, title: "SDG 3: Good Health & Well-being", desc: "Designing comprehensive, lifelong physical activity plans and mental health metrics to address modern lifestyle challenges." },
+                    { num: 6, title: "SDG 6: Clean Water & Sanitation", desc: "Connecting personal physical wellness practices with environmental hygiene and clean water safety standards." }
+                ],
+                topics: [
+                    { name: "Community Health & Exercise Plans", goal: "Design adaptive, data-driven personal and family fitness blueprints to improve baseline cardiovascular wellness." },
+                    { name: "Nutritional Analysis & Wellness", goal: "Evaluate regional food supply metrics to design balanced, affordable nutrition plans tailored to highly active lifestyles." }
+                ],
+                problems: ["Rising sedentary lifestyles and screen fatigue affecting childhood health metrics across the district.", "Poor community access to safe public spaces suitable for open-air wellness exercises."]
+            }
+        };
+
+        // Complete 10-Tier Pool of Dynamically Extrapolated Written Assessments
+        const writtenAssessmentPool = [
+            { type: "Reflection Paper", title: "My Reflection & Stewardship Blueprint", primaryAge: "all", desc: "Write a thoughtful personal response connecting today's classroom topic with your assigned core values. Detail how your individual lifestyle patterns directly influence this specific issue." },
+            { type: "Journal Writing", title: "My Observations Log & Diary Entry", primaryAge: "primary", desc: "Keep a simple 3-day observational journal tracking occurrences of this topic around your home. Use descriptive sentences to list any problem areas or positive actions you notice." },
+            { type: "Persuasive Essay", title: "Evidence-Based Argumentative Case", primaryAge: "secondary", desc: "Compose a structured persuasive text arguing for a targeted shift in neighborhood rules or school guidelines. Ground your assertions in local statistics and cross-reference relevant global targets." },
+            { type: "Concept Mapping", title: "Visual Causality Mapping Network", primaryAge: "all", desc: "Construct a highly detailed semantic map linking the core lesson topic to its environmental effects and socio-economic consequences. Clearly draw labeled relational arrows that outline these connections." },
+            { type: "Advocacy Letter", title: "Letter of Request to Community Leaders", primaryAge: "secondary", desc: "Draft a formal, data-supported request addressed directly to your local Barangay Captain or administrative council. Professionally outline visible issues and present a practical solution." },
+            { type: "Infographic Explanation", title: "Data Synthesis Narrative Commentary", primaryAge: "all", desc: "Write an instructional breakdown that explains a data display or visual chart. Translate complex statistics into clear, easy-to-understand actionable steps for your classmates." },
+            { type: "Creative Writing", title: "Contextual Narrative Short Story or Poem", primaryAge: "all", desc: "Compose an imaginative short story or poem from the perspective of an ecosystem element or a community space affected by this issue. Focus on building empathy and inspiring positive actions." },
+            { type: "Reaction Paper", title: "Evaluation of Local Environmental Efforts", primaryAge: "secondary", desc: "Write a sharp critical analysis evaluating a recent news article or community program related to this topic. Focus your critique on whether the solution is fair, practical, and effective." },
+            { type: "Research Summary", title: "Localized Case-Study Literature Synthesizer", primaryAge: "secondary", desc: "Review and condense two open-source scientific or economic articles concerning this problem in the Philippines. Format your findings into an accessible reference sheet for your peers." },
+            { type: "Comparative Analysis", title: "Traditional vs. Modern Practice Evaluation Matrix", primaryAge: "all", desc: "Create a detailed comparison comparing a local traditional practice with a modern sustainable alternative. Evaluate both options using two distinct criteria: immediate financial cost and long-term environmental impact." }
+        ];
+
+        // Complete 15-Tier Pool of Multi-Category Performance Tasks
+        const performanceTaskPool = [
+            { type: "Poster Campaign", style: "Creative Task", mode: "Individual", minGrade: 1, desc: "Design a vibrant, hand-drawn or digital advocacy poster illustrating proper home habits. Display it in an accessible communal workspace to inspire others." },
+            { type: "Podcast Creation", style: "Tech-Integrated", mode: "Collaborative", minGrade: 6, desc: "Record an episodic 3-minute mock radio podcast interview. Discuss actionable local strategies and connect your conversation with global goals." },
+            { type: "Video Documentary", style: "Tech-Integrated", mode: "Collaborative", minGrade: 7, desc: "Film a brief video field report capturing localized challenges. Interview community members and pitch realistic solutions that match existing neighborhood capabilities." },
+            { type: "Role Play", style: "Creative Task", mode: "Collaborative", minGrade: 1, desc: "Re-enact an interactive structural town hall meeting with your peers. Take turns playing different roles, such as community residents, small business owners, and local leaders, to resolve an issue together." },
+            { type: "Digital Storytelling", style: "Tech-Integrated", mode: "Individual", minGrade: 4, desc: "Assemble a rich multimedia slide presentation tracing the real-world lifecycle of a common consumer resource. Highlight the environmental footprint left at each stage of production." },
+            { type: "Community Survey", style: "Inquiry-Based", mode: "Collaborative", minGrade: 6, desc: "Circulate a basic 5-question awareness checklist among neighbors to gather real-world insights. Compile your findings into an easy-to-read data table to share with the class." },
+            { type: "Public Service Announcement", style: "Tech-Integrated", mode: "Collaborative", minGrade: 4, desc: "Draft and perform an engaging 60-second public service announcement script. Focus on sharing simple, memorable habits that individuals can adopt immediately to protect public health." },
+            { type: "Awareness Vlog", style: "Tech-Integrated", mode: "Individual", minGrade: 5, desc: "Produce an instructional video walking viewers through a step-by-step home sustainability project. Highlight how simple actions can reduce resource waste." },
+            { type: "Debate", style: "Inquiry-Based", mode: "Collaborative", minGrade: 6, desc: "Participate in a structured classroom debate exploring economic growth versus environmental regulations. Base your arguments on verified country-specific data." },
+            { type: "Infographic Presentation", style: "Creative Task", mode: "Individual", minGrade: 4, desc: "Create an eye-catching information chart mapping out everyday waste metrics or resource conservation steps. Use clean layouts to present your findings clearly." },
+            { type: "Sustainability Proposal", style: "Community Project", mode: "Collaborative", minGrade: 7, desc: "Draft an actionable, budget-conscious structural resource plan for your school campus. Focus your strategies on saving electricity, conserving water, or managing waste effectively." },
+            { type: "Advocacy Campaign", style: "Community Project", mode: "Collaborative", minGrade: 5, desc: "Launch an organized awareness drive within your school community. Use educational brochures and shared pledges to encourage peer participation." },
+            { type: "Interactive Exhibit", style: "Creative Task", mode: "Collaborative", minGrade: 3, desc: "Set up a creative classroom display using upcycled items and informative labels. Explain to visitors how simple material updates can support eco-friendly living." },
+            { type: "Model-Making Activity", style: "Inquiry-Based", mode: "Individual", minGrade: 1, desc: "Build a miniature physical model or structural blueprint of an optimized backyard system or community asset. Use simple, everyday household items for your design." },
+            { type: "Community Action Planning", style: "Community Project", mode: "Individual", minGrade: 5, desc: "Develop a step-by-step household action timeline detailing practical family habits. Include clear checkpoints to measure your resource savings over a month." }
+        ];
+
+        // Background rotation registry 
+        const trackingRegistry = {
+            lastWrittenType: null,
+            lastPerformanceType: null
+        };
+
+        let selectedGrade = "Grade 4";
+        const grades = Array.from({length: 10}, (_, i) => `Grade ${i+1}`);
+        
+        function renderGradeSelector() {
+            const container = document.getElementById("grade-container");
+            container.innerHTML = "";
+            grades.forEach(g => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                    selectedGrade === g ? "bg-green-700 text-white border-green-700 shadow-2xs" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                }`;
+                btn.innerText = g.replace("Grade ", "G");
+                btn.onclick = () => { selectedGrade = g; renderGradeSelector(); };
+                container.appendChild(btn);
+            });
+        }
+
+        function updateSuggestedTopics() {
+            const subject = document.getElementById("subject-select").value;
+            const box = document.getElementById("suggestions-box");
+            if (!subject || !curriculumDatabase[subject]) return;
+            box.innerHTML = "";
+            curriculumDatabase[subject].topics.forEach(t => {
+                const pill = document.createElement("button");
+                pill.type = "button";
+                pill.className = "text-[11px] bg-green-50 hover:bg-green-100 text-green-800 font-semibold px-2.5 py-1 rounded-lg border border-green-200/40 cursor-pointer transition-all";
+                pill.innerText = t.name;
+                pill.onclick = () => { document.getElementById("topic-input").value = t.name; };
+                box.appendChild(pill);
+            });
+        }
+
+        // Fresh Leaf palette system for SDGs
+        const sdgColors = {
+            1: "bg-emerald-700", 2: "bg-green-600", 3: "bg-teal-600", 4: "bg-emerald-800", 5: "bg-green-700",
+            6: "bg-teal-700", 7: "bg-emerald-600", 8: "bg-green-800", 9: "bg-teal-800", 10: "bg-emerald-700",
+            11: "bg-green-600", 12: "bg-teal-600", 13: "bg-emerald-800", 14: "bg-green-700", 15: "bg-teal-700", 16: "bg-emerald-600"
+        };
+
+        function generateSdgIntegration() {
+            const subject = document.getElementById("subject-select").value;
+            let topicText = document.getElementById("topic-input").value.trim();
+
+            if (!subject) {
+                alert("Please pick a subject track first!");
+                return;
+            }
+            if (!topicText) topicText = "Sustainable Development";
+
+            const currentGradeNum = parseInt(selectedGrade.replace("Grade ", ""));
+
+            document.getElementById("placeholder-view").classList.add("hidden");
+            document.getElementById("output-view").classList.add("hidden");
+            document.getElementById("loader-view").classList.remove("hidden");
+
+            setTimeout(() => {
+                const db = curriculumDatabase[subject];
+                
+                let targetTopic = db.topics.find(t => t.name.toLowerCase() === topicText.toLowerCase());
+                if (!targetTopic) {
+                    targetTopic = {
+                        name: topicText,
+                        goal: `Explore practical, real-world examples regarding ${topicText} to build creative and helpful community actions.`
+                    };
+                }
+
+                const chosenSdg = db.sdgs[Math.floor(Math.random() * db.sdgs.length)];
+                const chosenValue = db.values[Math.floor(Math.random() * db.values.length)];
+                const rawProblem = db.problems[Math.floor(Math.random() * db.problems.length)];
+
+                // 1. SMART ROTATION COMPONENT: Written Assessment Filtering
+                const ageGroupFilter = currentGradeNum <= 3 ? "primary" : "secondary";
+                let validWrittenOptions = writtenAssessmentPool.filter(w => 
+                    (w.primaryAge === "all" || w.primaryAge === ageGroupFilter) && 
+                    w.type !== trackingRegistry.lastWrittenType
+                );
+                if (validWrittenOptions.length === 0) {
+                    validWrittenOptions = writtenAssessmentPool.filter(w => w.primaryAge === "all" || w.primaryAge === ageGroupFilter);
+                }
+                const chosenWritten = validWrittenOptions[Math.floor(Math.random() * validWrittenOptions.length)];
+
+                // 2. SMART ROTATION COMPONENT: Performance Task Filtering & Grade Lockout
+                let validPerformanceOptions = performanceTaskPool.filter(p => 
+                    currentGradeNum >= p.minGrade && 
+                    p.type !== trackingRegistry.lastPerformanceType
+                );
+                if (validPerformanceOptions.length === 0) {
+                    validPerformanceOptions = performanceTaskPool.filter(p => currentGradeNum >= p.minGrade);
+                }
+                const chosenPerformance = validPerformanceOptions[Math.floor(Math.random() * validPerformanceOptions.length)];
+
+                // Save to hidden tracking elements
+                trackingRegistry.lastWrittenType = chosenWritten.type;
+                trackingRegistry.lastPerformanceType = chosenPerformance.type;
+
+                document.getElementById("reg-written").innerText = chosenWritten.type;
+                document.getElementById("reg-performance").innerText = chosenPerformance.type;
+
+                // Build Contextualized Notice, Think, Act Prompting strings
+                const dynamicNotice = `Take a close look at your daily routines. Notice where challenges involving ${topicText.toLowerCase()} appear around your house or school community.`;
+                const dynamicThink = `Think about why this challenge is happening. How does it link back to our lesson, and how does it change the environment around us?`;
+                const dynamicAct = `Try out a simple, 1-week action plan to help make things better. Use simple materials you can find right at home!`;
+
+                // Render out strings to clean printable container
+                document.getElementById("out-subject").innerText = subject;
+                document.getElementById("out-grade").innerText = selectedGrade;
+                document.getElementById("out-topic").innerText = targetTopic.name;
+                document.getElementById("out-goal").innerText = targetTopic.goal;
+                document.getElementById("out-value").innerText = chosenValue;
+
+                const banner = document.getElementById("sdg-banner");
+                banner.className = `p-3 rounded-xl text-white flex items-start gap-3 h-full shadow-3xs ${sdgColors[chosenSdg.num] || 'bg-green-700'}`;
+                document.getElementById("out-sdg-num").innerText = chosenSdg.num;
+                document.getElementById("out-sdg-title").innerText = chosenSdg.title;
+                document.getElementById("out-sdg-desc").innerText = chosenSdg.desc;
+                document.getElementById("out-sdg-realproblem").innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1 text-amber-300"></i> Localized Context: ${rawProblem}`;
+
+                document.getElementById("out-notice").innerText = dynamicNotice;
+                document.getElementById("out-think").innerText = dynamicThink;
+                document.getElementById("out-act").innerText = dynamicAct;
+
+                document.getElementById("out-written-badge").innerText = chosenWritten.type;
+                document.getElementById("out-written-title").innerText = `${chosenWritten.title} on ${targetTopic.name}`;
+                document.getElementById("out-written-desc").innerText = `${chosenWritten.desc} Focus your writing on how we can practice mindfulness regarding ${targetTopic.name.toLowerCase()} in our community.`;
+
+                document.getElementById("out-performance-badge").innerText = chosenPerformance.type;
+                document.getElementById("out-performance-title").innerText = `Activity: ${chosenPerformance.type}`;
+                document.getElementById("out-performance-desc").innerText = `${chosenPerformance.desc} Keep your project simple, creative, and centered around actions you and your classmates can easily do together.`;
+                document.getElementById("out-performance-mode").innerHTML = chosenPerformance.mode === "Individual" ? `<i class="fa-regular fa-user text-green-600 mr-1"></i> Individual Task` : `<i class="fa-solid fa-users text-green-600 mr-1"></i> Team Activity`;
+                document.getElementById("out-performance-style").innerText = chosenPerformance.style;
+
+                document.getElementById("loader-view").classList.add("hidden");
+                document.getElementById("output-view").classList.remove("hidden");
+
+            }, 800);
+        }
+
+        window.onload = function() {
+            renderGradeSelector();
+        };
+    </script>
+</body>
+</html>
